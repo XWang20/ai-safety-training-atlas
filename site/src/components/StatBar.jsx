@@ -1,7 +1,7 @@
 import { ORG_META } from '../data/sources.js';
 
 // 统计条呼应时间轴：这个领域的产出高度集中在最近两年。
-// setup 的核心事实（39 篇中仅 2 篇触及真实生产）以文字保留，不再用色阶——
+// setup 的核心事实（55 篇中仍只有 2 篇触及真实生产）以文字保留，不再用色阶——
 // 图谱已改为按机构着色，色阶会被误读为图例。
 export default function StatBar({ sources }) {
   const yMin = Math.min(...sources.map((s) => s.year));

@@ -49,7 +49,7 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
       const rowLastX = [];
       items.forEach((d) => {
         const px = x(d.t);
-        const minGap = R_BY_QUALITY[d.quality] * 2 + 10;
+        const minGap = Math.max(R_BY_QUALITY[d.quality] * 2 + 10, 34);  // 34 = 最长 ID 标签宽度 + 余量
         let r = 0;
         while (rowLastX[r] !== undefined && px - rowLastX[r] < minGap) r++;
         rowLastX[r] = px;
@@ -182,7 +182,7 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
           <div className="tt-head">
             <span className="tt-dot" style={{ background: ORG_VAR[hover.org] }} />
             <strong>{hover.id}</strong>
-            <span className="tt-year">{hover.datePrecision === 'month' ? `${hover.date}（月）` : hover.date}</span>
+            <span className="tt-year">{hover.datePrecision ? `${hover.date}（${hover.datePrecision === 'month' ? '仅到月' : '仅到年'}）` : hover.date}</span>
           </div>
           <div className="tt-title">{hover.titleZh}</div>
           <div className="tt-meta">{ORG_META[hover.org].label} · {CLUSTERS[hover.cluster].name}</div>

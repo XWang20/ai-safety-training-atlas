@@ -60,7 +60,7 @@ export default function GapsView({ byId, onSelect }) {
 
       <section>
         <h3 className="section-h">分方向薄弱点</h3>
-        <p className="section-sub">共 27 项，按主题簇归类。标 ★ 的是本站认为杠杆率最高的几项</p>
+        <p className="section-sub">共 29 项，按主题簇归类。标 ★ 的是本站认为杠杆率最高的几项</p>
         {Object.entries(CLUSTER_GAPS).map(([cid, items]) => (
           <div key={cid} className="cluster-gaps">
             <h4 className="cluster-gaps-title">

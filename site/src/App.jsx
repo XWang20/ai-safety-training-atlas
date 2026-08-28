@@ -83,7 +83,7 @@ export default function App() {
 
       <footer className="footer">
         <div>
-          全部 39 篇来源于 2026-08-28 实际抓取核验；9 篇被 Cloudflare 拦截的文章经 Semantic Scholar 回填权威元数据，arXiv ID 逐一比对一致。
+          全部 55 篇来源于 2026-08-28 实际抓取核验；9 篇被 Cloudflare 拦截的文章经 Semantic Scholar 回填权威元数据，arXiv ID 逐一比对一致。
         </div>
         <div className="footer-dim">
           本站为独立科普项目，与 Anthropic、OpenAI 无隶属关系。所有观点判断由本站作出，不代表任一实验室立场。
@@ -100,7 +100,7 @@ function Header({ theme, setTheme, view, setView }) {
         <span className="brand-mark" />
         <div>
           <div className="brand-name">AI Safety Training 研究图谱</div>
-          <div className="brand-sub">39 篇一手来源 · 五个方向 · 33 项待解缺口</div>
+          <div className="brand-sub">55 篇一手来源 · 五个方向 · 35 项待解缺口</div>
         </div>
       </div>
       <nav className="nav">
@@ -124,7 +124,7 @@ function Hero() {
     <section className="hero">
       <h1>安全训练在做什么，又还没做到什么</h1>
       <p className="hero-lead">
-        这张图谱把 Anthropic 与 OpenAI 公开的 39 篇安全训练研究，重组为五个跨机构的主题簇，
+        这张图谱把 Anthropic 与 OpenAI 公开的 55 篇安全训练研究，重组为五个跨机构的主题簇，
         并标出每个方向自己承认的薄弱点。它不试图告诉你「AI 很安全」或「AI 很危险」——
         它告诉你这些结论各自建立在什么样的证据之上。
       </p>
@@ -195,11 +195,13 @@ function MethodView() {
         <table className="method-table">
           <thead><tr><th>步骤</th><th>方法</th><th>结果</th></tr></thead>
           <tbody>
-            <tr><td>直接抓取</td><td>curl + 桌面 UA，39 个 URL 并行</td><td>30 / 39 成功</td></tr>
+            <tr><td>首轮抓取</td><td>curl + 桌面 UA，39 个 URL 并行</td><td>30 / 39 成功</td></tr>
             <tr><td>拦截识别</td><td>正文抽取后检测 Cloudflare challenge 特征串</td><td>openai.com 主站 9 篇全站 403</td></tr>
             <tr><td>元数据回填</td><td>Semantic Scholar Academic Graph</td><td>9 篇对应论文的 arXiv ID、作者、年份、摘要全部匹配</td></tr>
             <tr><td>存档回补</td><td>Wayback Machine 原始快照</td><td>1 篇纯博客成功获取</td></tr>
             <tr><td>交叉核验</td><td>9 个 arXiv ID 逐一比对标题 / 作者 / 年份</td><td>全部一致</td></tr>
+            <tr><td>覆盖排查</td><td>拉取两家 alignment blog 完整索引，逐条比对已收录情况</td><td>发现 Anthropic 57 篇仅收 5 篇，预训练/中期训练干预整条线缺失</td></tr>
+            <tr><td>二轮扩充</td><td>补抓 16 篇高相关文献并精读</td><td>39 → 55 篇；新增 28 条关系边</td></tr>
           </tbody>
         </table>
 
@@ -228,9 +230,11 @@ function MethodView() {
           <li><b>Claude 宪法的新版全文未纳入。</b>页面注明 2026-01-21 已发布新版，原链接指向旧版。</li>
           <li><b>约半数条目无同行评审</b>，转述其自陈结论时无法独立验证统计有效性。</li>
           <li><b>未做引文链追踪。</b>语料内部互引密集，但被引方未被展开——这是有意的范围限定。</li>
-          <li><b>两条记录只精确到月。</b>「自动化弱到强研究员」与「自动化研究员能够不着痕迹地放水」的正文未标注日期，
-            月份取自 Alignment Science Blog 索引页。该索引页对三条可对照的记录均比文章页早一个月，
-            因此凡文章页有明确日期的，一律以文章页为准。</li>
+          <li><b>六条记录的日期精度低于「日」。</b>正文未标注日期的条目，月份取自 Alignment Science Blog 索引页；
+            该索引页对可对照的记录均比文章页早一个月，因此凡文章页有明确日期的一律以文章页为准。
+            其中一条（「训练于讨论奖励作弊的文档」）连索引页也未收录，只能从 URL 路径取年份，精度为年。</li>
+          <li><b>覆盖仍不完整。</b>两家 alignment blog 合计 77 篇，本图谱收录 55 篇。
+            未收录的多为可解释性工具、AI Control 分支、招募公告等主题外条目，但边界由本站判断，可能有遗漏。</li>
           <li><b>缺口分析属于分析性判断</b>，基于所纳入来源的自陈局限与相互对照得出，不构成对任一实验室内部未公开工作的判断。</li>
         </ol>
 

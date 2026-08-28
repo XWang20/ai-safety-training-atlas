@@ -1,0 +1,16 @@
+N01|anthropic|midtrain|https://alignment.anthropic.com/2026/msm/
+N02|anthropic|midtrain|https://alignment.anthropic.com/2025/pretraining-data-filtering/
+N03|anthropic|midtrain|https://alignment.anthropic.com/2025/selective-gradient-masking
+N04|anthropic|midtrain|https://alignment.anthropic.com/2026/modular-pretraining/
+N05|anthropic|midtrain|https://alignment.anthropic.com/2025/modifying-beliefs-via-sdf/
+N06|anthropic|misalign|https://alignment.anthropic.com/2025/reward-hacking-ooc/index.html
+N07|anthropic|midtrain|https://alignment.anthropic.com/2025/inoculation-prompting/
+N08|anthropic|misalign|https://alignment.anthropic.com/2026/agentic-misalignment-summer-2026/
+N09|anthropic|misalign|https://alignment.anthropic.com/2025/alignment-faking-mitigations/
+N10|anthropic|autoalign|https://alignment.anthropic.com/2025/openai-findings/
+N11|openai|misalign|https://alignment.openai.com/helpful-assistant-features/
+N12|openai|method|https://alignment.openai.com/coval/
+N13|openai|method|https://alignment.openai.com/model-spec-evals/
+N14|anthropic|misalign|https://alignment.anthropic.com/2026/hot-mess-of-ai/
+N15|anthropic|oversight|https://alignment.anthropic.com/2025/unsupervised-elicitation/
+N16|anthropic|oversight|https://alignment.anthropic.com/2026/challenges-hopes/
