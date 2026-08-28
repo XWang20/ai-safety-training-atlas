@@ -284,3 +284,40 @@
 .tl-break-slash { stroke: var(--text-muted); stroke-width: 1.6; }
 .tl-tick-compressed { opacity: .72; }
 .legend-warn { color: var(--text-secondary); border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 6px; margin-right: 9px; }
+
+/* ───────── 技术演化谱系 ───────── */
+.lineage-wrap { position: relative; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 26px; }
+.lineage-svg { display: block; width: 100%; height: auto; border-radius: var(--radius) var(--radius) 0 0; }
+.lin-name { font-size: 13px; font-weight: 640; fill: var(--text-primary); }
+.lin-era { font-size: 10.5px; fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lin-status { font-size: 10px; font-weight: 600; }
+.lin-status-settled { fill: var(--text-muted); }
+.lin-status-active { fill: var(--status-good); }
+.lin-status-contested { fill: var(--status-critical); }
+.lin-status-declining { fill: var(--status-serious); }
+.lin-status-emerging { fill: var(--accent); }
+.lin-link { stroke: var(--text-muted); stroke-width: 1.5; opacity: .55; }
+.lin-link-conflict { stroke: var(--status-critical); stroke-width: 2; opacity: .95; stroke-dasharray: 5 3; }
+.lin-node { cursor: pointer; }
+.lin-node-id { font-size: 8.5px; fill: var(--text-muted); font-weight: 560; }
+.lin-row { cursor: default; }
+.lin-open .tl-lane-bg { opacity: .9; }
+.lin-tip { width: 300px; }
+
+.lin-detail-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; padding: 0 0 4px; }
+.lin-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; transition: border-color .12s, box-shadow .12s; }
+.lin-card.on { border-color: var(--border-strong); box-shadow: var(--shadow); }
+.lin-card-contested { border-left: 3px solid var(--status-critical); }
+.lin-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.lin-card-name { font-size: 15px; font-weight: 640; }
+.lin-badge { font-size: 10.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.lin-badge.lin-status-settled { color: var(--text-muted); }
+.lin-badge.lin-status-active { color: var(--status-good); }
+.lin-badge.lin-status-contested { color: var(--status-critical); }
+.lin-badge.lin-status-declining { color: var(--status-serious); }
+.lin-badge.lin-status-emerging { color: var(--accent); }
+.lin-card-era { margin-left: auto; font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lin-q { font-size: 13px; color: var(--text-primary); font-weight: 560; margin-bottom: 7px; }
+.lin-arc { font-size: 13px; color: var(--text-secondary); line-height: 1.68; margin: 0 0 9px; }
+.lin-conflict { font-size: 12.5px; line-height: 1.6; padding: 9px 11px; background: var(--surface-2); border-left: 3px solid var(--status-critical); border-radius: 6px; color: var(--text-secondary); margin-bottom: 9px; }
+.lin-legend { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; padding: 11px 16px; border-top: 1px solid var(--gridline); background: var(--surface-2); font-size: 11.5px; color: var(--text-secondary); border-radius: 0 0 var(--radius) var(--radius); }

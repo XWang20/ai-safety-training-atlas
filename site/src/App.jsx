@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { SOURCES, CLUSTERS } from './data/sources.js';
 import { EDGES } from './data/edges.js';
 import TimelineView from './components/TimelineView.jsx';
+import LineageView from './components/LineageView.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import StatBar from './components/StatBar.jsx';
 import SourceDetail from './components/SourceDetail.jsx';
@@ -11,6 +12,7 @@ import './App.css';
 
 const VIEWS = [
   { id: 'graph', label: '时间轴' },
+  { id: 'lineage', label: '技术演化' },
   { id: 'clusters', label: '五个方向' },
   { id: 'table', label: '文献表' },
   { id: 'gaps', label: '未解与失败' },
@@ -64,6 +66,24 @@ export default function App() {
         </main>
       )}
 
+      {view === 'lineage' && (
+        <main className="main">
+          <section className="hero">
+            <h1>相似的技术是怎么演化的</h1>
+            <p className="hero-lead">
+              上一个视图按「问题域」把研究分成五个方向。这个视图换一个切法：按<b>技术传承</b>组织——
+              同一个想法是怎么被提出、改进、质疑、分叉的。每一行是一条演化链，横轴仍是时间。
+            </p>
+            <p className="hero-note">
+              最值得看的是每条线的<b>状态</b>：偏好学习已经定型，思维链忠实性正在退化，
+              用文档塑造先验则是唯一一条有跨实验室公开冲突的线。
+              真实世界证据是最短的一条——{SOURCES.length} 篇里只有 5 篇触及真实生产环境，且全部出现在最近一年。
+            </p>
+          </section>
+          <LineageView sources={SOURCES} onSelect={(id) => { selectAndShow(id); setView('graph'); }} />
+        </main>
+      )}
+
       {view === 'clusters' && <ClustersView byId={byId} onSelect={(id) => { selectAndShow(id); setView('graph'); }} />}
 
       {view === 'table' && (
@@ -83,7 +103,7 @@ export default function App() {
 
       <footer className="footer">
         <div>
-          全部 57 篇来源于 2026-08-28 实际抓取核验；9 篇被 Cloudflare 拦截的文章经 Semantic Scholar 回填权威元数据，arXiv ID 逐一比对一致。
+          全部 77 篇来源于 2026-08-28 实际抓取核验；9 篇被 Cloudflare 拦截的文章经 Semantic Scholar 回填权威元数据，arXiv ID 逐一比对一致。
         </div>
         <div className="footer-dim">
           本站为独立科普项目，与 Anthropic、OpenAI 无隶属关系。所有观点判断由本站作出，不代表任一实验室立场。
@@ -100,7 +120,7 @@ function Header({ theme, setTheme, view, setView }) {
         <span className="brand-mark" />
         <div>
           <div className="brand-name">AI Safety Training 研究图谱</div>
-          <div className="brand-sub">57 篇一手来源 · 五个方向 · 35 项待解缺口</div>
+          <div className="brand-sub">77 篇一手来源 · 13 条技术演化线 · 35 项待解缺口</div>
         </div>
       </div>
       <nav className="nav">
@@ -124,7 +144,7 @@ function Hero() {
     <section className="hero">
       <h1>安全训练在做什么，又还没做到什么</h1>
       <p className="hero-lead">
-        这张图谱把 Anthropic 与 OpenAI 公开的 57 篇安全训练研究，重组为五个跨机构的主题簇，
+        这张图谱把 Anthropic 与 OpenAI 公开的 77 篇安全训练研究，重组为五个跨机构的主题簇，
         并标出每个方向自己承认的薄弱点。它不试图告诉你「AI 很安全」或「AI 很危险」——
         它告诉你这些结论各自建立在什么样的证据之上。
       </p>
@@ -204,6 +224,7 @@ function MethodView() {
             <tr><td>覆盖排查</td><td>拉取两家 alignment blog 完整索引，逐条比对已收录情况</td><td>发现 Anthropic 57 篇仅收 5 篇，预训练/中期训练干预整条线缺失</td></tr>
             <tr><td>二轮扩充</td><td>补抓 16 篇高相关文献并精读</td><td>39 → 55 篇；新增 28 条关系边</td></tr>
             <tr><td>三轮补漏</td><td>顺着 2023 版宪法页面的「已发布新版」提示追查</td><td>补入 2026 新版宪法与集体宪法式 AI（55 → 57）；G4 判断被推翻并改写</td></tr>
+            <tr><td>四轮全查</td><td>逐条比对两家 alignment blog 的全部条目，列出 47 篇未收录项并按主题筛选</td><td>补入 20 篇（57 → 77）；触及真实生产环境的条目从 2 篇增至 5 篇，G1 与 W2.1 两项判断随之修正</td></tr>
           </tbody>
         </table>
 
@@ -235,8 +256,11 @@ function MethodView() {
           <li><b>六条记录的日期精度低于「日」。</b>正文未标注日期的条目，月份取自 Alignment Science Blog 索引页；
             该索引页对可对照的记录均比文章页早一个月，因此凡文章页有明确日期的一律以文章页为准。
             其中一条（「训练于讨论奖励作弊的文档」）连索引页也未收录，只能从 URL 路径取年份，精度为年。</li>
-          <li><b>覆盖仍不完整。</b>两家 alignment blog 合计 77 篇，本图谱收录 57 篇（含 blog 之外的宪法文本与会议论文）。
-            未收录的多为可解释性工具、AI Control 分支、招募公告等主题外条目，但边界由本站判断，可能有遗漏。</li>
+          <li><b>覆盖已接近完整，但仍有取舍。</b>四轮排查后，两家 alignment blog 中与「训练」直接相关的条目基本收全。
+            仍未收录的约 25 篇集中在：纯部署期控制（AI Control 分支）、纯可解释性工具、能力基准、招募与团队公告。
+            这条边界由本站判断——首轮曾因此漏掉整条预训练干预线，第三轮漏掉宪法换代，这类判断会出错。</li>
+          <li><b>技术演化谱系是本站的解读，不是来源自带的分类。</b>13 条谱系覆盖 77 篇中的 62 篇；
+            链的分组、顺序与「状态」判断均由本站作出，其他人完全可能划出不同的线。</li>
           <li><b>缺口分析属于分析性判断</b>，基于所纳入来源的自陈局限与相互对照得出，不构成对任一实验室内部未公开工作的判断。</li>
         </ol>
 
