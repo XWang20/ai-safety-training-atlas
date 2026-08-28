@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
-import { CLUSTERS, ORG_META, SETUP_META } from '../data/sources.js';
+import { CLUSTERS, ORG_META } from '../data/sources.js';
 
 const W = 1000;
 const PAD_L = 128, PAD_R = 34, PAD_T = 34, AXIS_H = 34;
 const ROW_H = 34;          // 泳道内一行的高度
 const LANE_GAP = 14;       // 泳道之间的间隔
 const R_BY_QUALITY = { high: 9.5, 'mid-high': 8, mid: 6.5 };
+const BREAK_AT = 2022;       // 断轴位置：2022 前只有 2 篇，线性铺开会浪费近半宽度
+const EARLY_FRAC = 0.17;     // 压缩段占绘图区的比例
+const BREAK_GAP = 20;        // 断裂处的留白像素
 const ORG_VAR = { anthropic: 'var(--org-anthropic)', openai: 'var(--org-openai)' };
 
 // '2017-06-15' | '2017-06' | '2017' → 小数年。缺失部分取月中/年中，避免假精度。
@@ -18,12 +21,24 @@ function toNum(d) {
 export default function TimelineView({ sources, edges, visibleIds, selectedId, onSelect }) {
   const [hover, setHover] = useState(null);
 
-  const { laid, laneMeta, H, tMin, tMax, years } = useMemo(() => {
+  const { laid, laneMeta, H, years, broken, breakX } = useMemo(() => {
     const all = sources.map((s) => ({ ...s, t: toNum(s.date) }));
     const tMin = Math.floor(Math.min(...all.map((d) => d.t)));
     const tMax = Math.max(...all.map((d) => d.t)) + 0.22;
     const plotW = W - PAD_L - PAD_R;
-    const x = (t) => PAD_L + ((t - tMin) / (tMax - tMin)) * plotW;
+
+    // 压缩段内条目过多时退回线性——断轴只在早期确实稀疏时才成立
+    const earlyCount = all.filter((d) => d.t < BREAK_AT).length;
+    const broken = BREAK_AT > tMin && BREAK_AT < tMax && earlyCount <= 3;
+
+    const earlyW = broken ? EARLY_FRAC * (plotW - BREAK_GAP) : 0;
+    const lateW = broken ? plotW - BREAK_GAP - earlyW : plotW;
+    const breakX = PAD_L + earlyW + BREAK_GAP / 2;
+    const x = broken
+      ? (t) => (t < BREAK_AT
+          ? PAD_L + ((t - tMin) / (BREAK_AT - tMin)) * earlyW
+          : PAD_L + earlyW + BREAK_GAP + ((t - BREAK_AT) / (tMax - BREAK_AT)) * lateW)
+      : (t) => PAD_L + ((t - tMin) / (tMax - tMin)) * plotW;
 
     const laid = [];
     const laneMeta = [];
@@ -49,9 +64,13 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
       y += laneH + LANE_GAP;
     });
     const H = y - LANE_GAP + AXIS_H;
+    // 压缩段刻度稀疏（只标有数据的年份），正常段逐年标注
     const years = [];
-    for (let yr = tMin; yr <= Math.floor(tMax); yr++) years.push({ yr, x: x(yr) });
-    return { laid, laneMeta, H, tMin, tMax, years };
+    for (let yr = tMin; yr <= Math.floor(tMax); yr++) {
+      if (broken && yr < BREAK_AT && ![tMin, 2020].includes(yr)) continue;
+      years.push({ yr, x: x(yr), compressed: broken && yr < BREAK_AT });
+    }
+    return { laid, laneMeta, H, years, broken, breakX };
   }, [sources]);
 
   const posById = useMemo(() => Object.fromEntries(laid.map((n) => [n.id, n])), [laid]);
@@ -80,6 +99,17 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
             <line key={y.yr} x1={y.x} y1={PAD_T - 12} x2={y.x} y2={H - AXIS_H + 6} className="tl-gridline" />
           ))}
         </g>
+
+        {/* 断轴标记：压缩段与正常段的尺度不同，必须显式可见 */}
+        {broken && (
+          <g className="tl-break">
+            <line x1={breakX} y1={PAD_T - 12} x2={breakX} y2={H - AXIS_H + 6} className="tl-break-line" />
+            <g transform={`translate(${breakX}, ${H - AXIS_H + 6})`}>
+              <line x1={-6} y1={5} x2={0} y2={-6} className="tl-break-slash" />
+              <line x1={0} y1={5} x2={6} y2={-6} className="tl-break-slash" />
+            </g>
+          </g>
+        )}
 
         {/* 泳道 */}
         {laneMeta.map((l, i) => (
@@ -135,13 +165,20 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
         <g>
           <line x1={PAD_L - 8} y1={H - AXIS_H + 6} x2={W - PAD_R} y2={H - AXIS_H + 6} className="tl-axis" />
           {years.map((y) => (
-            <text key={y.yr} x={y.x} y={H - AXIS_H + 26} textAnchor="middle" className="tl-tick">{y.yr}</text>
+            <text key={y.yr} x={y.x} y={H - AXIS_H + 26} textAnchor="middle"
+                  className={`tl-tick ${y.compressed ? 'tl-tick-compressed' : ''}`}>{y.yr}</text>
           ))}
         </g>
       </svg>
 
-      {hover && (
-        <div className="tooltip" style={{ left: `${(posById[hover.id].px / W) * 100}%`, top: `${(posById[hover.id].py / H) * 100}%` }}>
+      {hover && (() => {
+        const tp = posById[hover.id];
+        const fx = tp.px / W;
+        // 贴边时翻转方向，避免被容器裁掉
+        const dx = fx < 0.19 ? '-6%' : fx > 0.81 ? '-94%' : '-50%';
+        const dy = tp.py < 128 ? '22px' : 'calc(-100% - 20px)';
+        return (
+        <div className="tooltip" style={{ left: `${fx * 100}%`, top: `${(tp.py / H) * 100}%`, transform: `translate(${dx}, ${dy})` }}>
           <div className="tt-head">
             <span className="tt-dot" style={{ background: ORG_VAR[hover.org] }} />
             <strong>{hover.id}</strong>
@@ -151,8 +188,8 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
           <div className="tt-meta">{ORG_META[hover.org].label} · {CLUSTERS[hover.cluster].name}</div>
           <div className="tt-sum">{hover.summary}</div>
           <div className="tt-hint">点击查看完整条目</div>
-        </div>
-      )}
+        </div>);
+      })()}
 
       <div className="legend">
         <div className="legend-group">
@@ -168,7 +205,7 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
           <span className="legend-item"><span className="legend-line conflict" />结论冲突（常显）</span>
           <span className="legend-item"><span className="legend-line" />其他关联（悬停时显示）</span>
         </div>
-        <div className="legend-note">纵轴＝主题簇 · 点大小＝证据质量评级</div>
+        <div className="legend-note">{broken && <span className="legend-warn">2022 年前横轴已压缩</span>}纵轴＝主题簇 · 点大小＝证据质量评级</div>
       </div>
     </div>
   );

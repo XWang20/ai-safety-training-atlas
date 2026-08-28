@@ -71,8 +71,8 @@
 .graph-layout.with-detail { grid-template-columns: minmax(0, 1fr) 400px; }
 @media (max-width: 1080px) { .graph-layout.with-detail { grid-template-columns: 1fr; } }
 
-.graph-wrap { position: relative; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.graph-svg { display: block; width: 100%; height: auto; touch-action: none; }
+.graph-wrap { position: relative; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.graph-svg { display: block; width: 100%; height: auto; touch-action: none; border-radius: var(--radius) var(--radius) 0 0; }
 
 .cluster-label { font-size: 13px; fill: var(--text-muted); font-weight: 560; letter-spacing: .2px; }
 .cluster-label-id { fill: var(--text-secondary); font-weight: 700; }
@@ -91,10 +91,10 @@
 .flagship-ring { fill: none; stroke: var(--accent); stroke-width: 1.6; opacity: .85; }
 
 .tooltip {
-  position: absolute; transform: translate(-50%, calc(-100% - 22px));
+  position: absolute;
   background: var(--surface-1); border: 1px solid var(--border-strong);
   border-radius: 9px; padding: 11px 13px; width: 290px; pointer-events: none;
-  box-shadow: 0 6px 26px rgba(0,0,0,.14); z-index: 10;
+  box-shadow: 0 6px 26px rgba(0,0,0,.14); z-index: 30;
 }
 .tt-head { display: flex; align-items: center; gap: 7px; font-size: 12px; margin-bottom: 5px; }
 .tt-dot { width: 9px; height: 9px; border-radius: 50%; }
@@ -104,7 +104,7 @@
 .tt-sum { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; }
 .tt-hint { font-size: 11px; color: var(--text-muted); margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--gridline); }
 
-.legend { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 11px 16px; border-top: 1px solid var(--gridline); background: var(--surface-2); font-size: 11.5px; color: var(--text-secondary); }
+.legend { border-radius: 0 0 var(--radius) var(--radius); display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 11px 16px; border-top: 1px solid var(--gridline); background: var(--surface-2); font-size: 11.5px; color: var(--text-secondary); }
 .legend-group { display: flex; align-items: center; gap: 10px; }
 .legend-title { color: var(--text-muted); letter-spacing: .3px; }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
@@ -273,3 +273,9 @@
 .year-labels { display: flex; gap: 5px; margin-top: 5px; }
 .year-label { flex: 1; text-align: center; font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 0; }
 .year-total { display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+
+/* 断轴 */
+.tl-break-line { stroke: var(--baseline); stroke-width: 1; stroke-dasharray: 3 4; opacity: .8; }
+.tl-break-slash { stroke: var(--text-muted); stroke-width: 1.6; }
+.tl-tick-compressed { opacity: .72; }
+.legend-warn { color: var(--text-secondary); border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 6px; margin-right: 9px; }
