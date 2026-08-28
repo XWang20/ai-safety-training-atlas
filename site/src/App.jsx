@@ -10,6 +10,18 @@ import GapsView from './components/GapsView.jsx';
 import TableView from './components/TableView.jsx';
 import './App.css';
 
+const VALID_VIEWS = ['graph', 'lineage', 'clusters', 'table', 'gaps', 'method'];
+const ALL_IDS = new Set(SOURCES.map((s) => s.id));
+
+function readHash() {
+  const h = decodeURIComponent(window.location.hash.replace(/^#\/?/, ''));
+  const [v, id] = h.split('/');
+  return {
+    view: VALID_VIEWS.includes(v) ? v : 'graph',
+    id: id && ALL_IDS.has(id) ? id : null,   // 未知 id 不开空弹窗
+  };
+}
+
 const VIEWS = [
   { id: 'graph', label: '时间轴' },
   { id: 'lineage', label: '技术演化' },
@@ -20,20 +32,52 @@ const VIEWS = [
 ];
 
 export default function App() {
-  const [view, setView] = useState('graph');
+  const [view, setView] = useState(() => readHash().view);
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'system');
   const [selectedId, setSelectedId] = useState(null);
-  const [modalId, setModalId] = useState(null);
+  const [modalId, setModalId] = useState(() => readHash().id);
   const [filters, setFilters] = useState({ cluster: new Set(), org: new Set() });
 
-  // 弹窗打开时锁滚动，并支持 Esc 关闭
+  // URL hash ⇄ 状态：刷新可恢复，链接可分享
+  useEffect(() => {
+    const target = modalId ? `#/${view}/${modalId}` : `#/${view}`;
+    if (window.location.hash !== target) window.history.replaceState(null, '', target);
+  }, [view, modalId]);
+
+  useEffect(() => {
+    const onHash = () => { const h = readHash(); setView(h.view); setModalId(h.id); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // 弹窗打开时锁滚动、支持 Esc 关闭，并把 Tab 焦点限制在弹窗内
   useEffect(() => {
     if (!modalId) return;
-    const onKey = (e) => { if (e.key === 'Escape') { setModalId(null); setSelectedId(null); } };
+    const prevFocus = document.activeElement;
+    const box = () => document.querySelector('.modal-body');
+    const focusables = () => [...(box()?.querySelectorAll('a[href],button,[tabindex]:not([tabindex="-1"])') || [])]
+      .filter((el) => el.offsetParent !== null);
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setModalId(null); setSelectedId(null); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables();
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !box()?.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+    requestAnimationFrame(() => focusables()[0]?.focus());
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+      if (typeof prevFocus?.focus === 'function') prevFocus.focus();
+    };
   }, [modalId]);
 
   useEffect(() => {
@@ -51,10 +95,11 @@ export default function App() {
   const visibleIds = useMemo(() => new Set(visible.map((s) => s.id)), [visible]);
 
   const closeModal = () => { setModalId(null); setSelectedId(null); };
+  const goView = (v) => { setView(v); setModalId(null); setSelectedId(null); };
 
   return (
     <div className="app">
-      <Header theme={theme} setTheme={setTheme} view={view} setView={setView} />
+      <Header theme={theme} setTheme={setTheme} view={view} setView={goView} />
 
       {view === 'graph' && (
         <main className="main">
@@ -87,7 +132,12 @@ export default function App() {
         </main>
       )}
 
-      {view === 'clusters' && <ClustersView onSelect={setModalId} />}
+      {view === 'clusters' && (
+        <main className="main">
+          <FilterBar filters={filters} setFilters={setFilters} total={SOURCES.length} shown={visible.length} />
+          <ClustersView items={visible} onSelect={setModalId} />
+        </main>
+      )}
 
       {view === 'table' && (
         <main className="main">
@@ -179,12 +229,11 @@ function Hero() {
   );
 }
 
-function ClustersView({ onSelect }) {
-  const grouped = Object.values(CLUSTERS).map((c) => ({
-    ...c, items: SOURCES.filter((s) => s.cluster === c.id),
-  }));
+function ClustersView({ items, onSelect }) {
+  const grouped = Object.values(CLUSTERS)
+    .map((c) => ({ ...c, items: items.filter((s) => s.cluster === c.id) }))
+    .filter((c) => c.items.length > 0);
   return (
-    <main className="main">
       <div className="clusters">
         {grouped.map((c) => (
           <section key={c.id} className="cluster-sec">
@@ -219,8 +268,8 @@ function ClustersView({ onSelect }) {
             </div>
           </section>
         ))}
+        {grouped.length === 0 && <div className="empty-state">当前筛选没有匹配的条目</div>}
       </div>
-    </main>
   );
 }
 
@@ -289,6 +338,7 @@ function MethodView() {
         <ul className="method-read">
           <li>点击任一条目都会<b>就地弹出详情</b>，不切换当前视图；弹窗内可沿关联链继续跳转。
             Esc、点击遮罩或右上角 ✕ 关闭。从非时间轴视图打开时，弹窗底部有「在时间轴中定位」可选跳转</li>
+          <li><b>地址栏会记录当前位置</b>（形如 <code>#/lineage/T1-12</code>），刷新可恢复，链接可直接分享到具体条目</li>
           <li><b>横轴</b>＝发表时间。2022 年之前只有 2 篇，线性铺开会浪费近半宽度，
             因此该段被压缩并以断轴符号（∕∕）显式标出——断裂两侧各自线性，尺度不同</li>
           <li><b>纵轴</b>＝五个主题簇，各占一条泳道；同期过近的点向下错行</li>

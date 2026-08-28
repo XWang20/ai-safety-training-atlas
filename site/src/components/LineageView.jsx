@@ -92,7 +92,11 @@ export default function LineageView({ sources, onSelect }) {
                 <g key={n.id} transform={`translate(${n.px},${L.y})`} className="lin-node"
                    onMouseEnter={(e) => { e.stopPropagation(); setHover({ ...n, y: L.y }); }}
                    onMouseLeave={() => setHover(null)}
-                   onClick={(e) => { e.stopPropagation(); onSelect(n.id); }}>
+                   onFocus={() => setHover({ ...n, y: L.y })}
+                   onBlur={() => setHover(null)}
+                   onClick={(e) => { e.stopPropagation(); onSelect(n.id); }}
+                   tabIndex={0} role="button" aria-label={`${n.id} ${n.title}`}
+                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSelect(n.id); } }}>
                   <circle r={9.5} fill="transparent" />
                   <circle r={6.5} fill={ORG_VAR[n.org]} stroke="var(--surface-1)" strokeWidth="1.5" />
                   <text className="lin-node-id" y={[-11, 17, -22][n.tier]} textAnchor="middle">{n.id}</text>

@@ -22,7 +22,7 @@ export default function StatBar({ sources }) {
       <div className="stat-hero">
         <div className="hero-num">{recent}<span className="hero-den"> / {sources.length}</span></div>
         <div className="hero-label">
-          发表于 2024 年之后
+          发表于 2024 年之后<span className="hero-scope">全部 {sources.length} 篇，不随筛选变化</span>
           <div className="hero-sub">
             这个领域的公开产出高度集中在最近两年——2017 到 2021 年间只有 {sources.filter((s) => s.year <= 2021).length} 篇。
             另一个值得记住的比例：只有 <b>{prod} 篇</b>触及真实生产环境，其余均为人造或半真实场景。
