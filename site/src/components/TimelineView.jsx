@@ -146,11 +146,11 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
             const sel = n.id === selectedId;
             return (
               <g key={n.id} transform={`translate(${n.px},${n.py})`}
-                 className={`node ${shown ? '' : 'node-hidden'} ${dim ? 'node-dim' : ''}`}
+                 className={`node ${shown ? '' : 'node-hidden'} ${dim ? 'node-dim' : ''} ${sel ? 'node-sel' : ''}`}
                  onMouseEnter={() => shown && setHover(n)} onMouseLeave={() => setHover(null)}
-                 onClick={() => shown && onSelect(n.id === selectedId ? null : n.id)}
+                 onClick={() => shown && onSelect(n.id)}
                  tabIndex={shown ? 0 : -1} role="button" aria-label={`${n.id} ${n.title}，${n.date}`}
-                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(n.id === selectedId ? null : n.id); } }}>
+                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(n.id); } }}>
                 <circle r={r + 9} fill="transparent" />
                 {sel && <circle r={r + 6} className="sel-ring" />}
                 {n.flagship && <circle r={r + 3.5} className="flagship-ring" />}

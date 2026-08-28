@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { ORG_META } from '../data/sources.js';
 import { LINEAGES, LINEAGE_STATUS } from '../data/lineages.js';
 
 const W = 1000, PAD_L = 214, PAD_R = 30, PAD_T = 26, AXIS_H = 30;
@@ -94,7 +93,7 @@ export default function LineageView({ sources, onSelect }) {
                    onMouseEnter={(e) => { e.stopPropagation(); setHover({ ...n, y: L.y }); }}
                    onMouseLeave={() => setHover(null)}
                    onClick={(e) => { e.stopPropagation(); onSelect(n.id); }}>
-                  <circle r={13} fill="transparent" />
+                  <circle r={9.5} fill="transparent" />
                   <circle r={6.5} fill={ORG_VAR[n.org]} stroke="var(--surface-1)" strokeWidth="1.5" />
                   <text className="lin-node-id" y={[-11, 17, -22][n.tier]} textAnchor="middle">{n.id}</text>
                 </g>

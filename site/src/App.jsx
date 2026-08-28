@@ -29,7 +29,7 @@ export default function App() {
   // 弹窗打开时锁滚动，并支持 Esc 关闭
   useEffect(() => {
     if (!modalId) return;
-    const onKey = (e) => { if (e.key === 'Escape') setModalId(null); };
+    const onKey = (e) => { if (e.key === 'Escape') { setModalId(null); setSelectedId(null); } };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -50,12 +50,7 @@ export default function App() {
   )), [filters]);
   const visibleIds = useMemo(() => new Set(visible.map((s) => s.id)), [visible]);
 
-  const selectAndShow = (id) => {
-    setSelectedId(id);
-    if (id && !visibleIds.has(id)) {
-      setFilters({ cluster: new Set(), org: new Set() });
-    }
-  };
+  const closeModal = () => { setModalId(null); setSelectedId(null); };
 
   return (
     <div className="app">
@@ -66,13 +61,10 @@ export default function App() {
           <Hero />
           <StatBar sources={SOURCES} />
           <FilterBar filters={filters} setFilters={setFilters} total={SOURCES.length} shown={visible.length} />
-          <div className={`graph-layout ${selectedId ? 'with-detail' : ''}`}>
+          <div className="graph-layout">
             <TimelineView sources={SOURCES} edges={EDGES} visibleIds={visibleIds}
-                          selectedId={selectedId} onSelect={selectAndShow} />
-            {selectedId && (
-              <SourceDetail source={byId[selectedId]} edges={EDGES} byId={byId}
-                            onSelect={selectAndShow} onClose={() => setSelectedId(null)} />
-            )}
+                          selectedId={selectedId}
+                          onSelect={(id) => { setSelectedId(id); setModalId(id); }} />
           </div>
         </main>
       )}
@@ -95,7 +87,7 @@ export default function App() {
         </main>
       )}
 
-      {view === 'clusters' && <ClustersView byId={byId} onSelect={setModalId} />}
+      {view === 'clusters' && <ClustersView onSelect={setModalId} />}
 
       {view === 'table' && (
         <main className="main">
@@ -113,16 +105,19 @@ export default function App() {
       {view === 'method' && <MethodView />}
 
       {modalId && (
-        <div className="modal-overlay" onClick={() => setModalId(null)} role="presentation">
+        <div className="modal-overlay" onClick={closeModal} role="presentation">
           <div className="modal-body" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true"
                aria-label={byId[modalId]?.title}>
             <SourceDetail source={byId[modalId]} edges={EDGES} byId={byId}
-                          onSelect={(id) => setModalId(id)} onClose={() => setModalId(null)}
-                          footerSlot={(
-                            <button className="modal-goto" onClick={() => { setModalId(null); selectAndShow(modalId); setView('graph'); }}>
-                              在时间轴中定位 →
-                            </button>
-                          )} />
+                          onSelect={(id) => setModalId(id)} onClose={closeModal}
+                          footerSlot={view !== 'graph' ? (
+                            <button className="modal-goto" onClick={() => {
+                              const id = modalId;
+                              setModalId(null); setSelectedId(id);
+                              setFilters({ cluster: new Set(), org: new Set() });
+                              setView('graph');
+                            }}>在时间轴中定位 →</button>
+                          ) : null} />
           </div>
         </div>
       )}
@@ -184,7 +179,7 @@ function Hero() {
   );
 }
 
-function ClustersView({ byId, onSelect }) {
+function ClustersView({ onSelect }) {
   const grouped = Object.values(CLUSTERS).map((c) => ({
     ...c, items: SOURCES.filter((s) => s.cluster === c.id),
   }));
@@ -292,6 +287,8 @@ function MethodView() {
 
         <h3>怎么读这张图</h3>
         <ul className="method-read">
+          <li>点击任一条目都会<b>就地弹出详情</b>，不切换当前视图；弹窗内可沿关联链继续跳转。
+            Esc、点击遮罩或右上角 ✕ 关闭。从非时间轴视图打开时，弹窗底部有「在时间轴中定位」可选跳转</li>
           <li><b>横轴</b>＝发表时间。2022 年之前只有 2 篇，线性铺开会浪费近半宽度，
             因此该段被压缩并以断轴符号（∕∕）显式标出——断裂两侧各自线性，尺度不同</li>
           <li><b>纵轴</b>＝五个主题簇，各占一条泳道；同期过近的点向下错行</li>

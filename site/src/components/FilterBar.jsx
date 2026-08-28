@@ -3,7 +3,7 @@ import { CLUSTERS, ORG_META } from '../data/sources.js';
 export default function FilterBar({ filters, setFilters, total, shown }) {
   const toggle = (key, val) => setFilters((f) => {
     const cur = new Set(f[key]);
-    cur.has(val) ? cur.delete(val) : cur.add(val);
+    if (cur.has(val)) cur.delete(val); else cur.add(val);
     return { ...f, [key]: cur };
   });
   const clear = () => setFilters({ cluster: new Set(), org: new Set() });
