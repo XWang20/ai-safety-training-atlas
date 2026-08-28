@@ -23,7 +23,18 @@ export default function App() {
   const [view, setView] = useState('graph');
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'system');
   const [selectedId, setSelectedId] = useState(null);
+  const [modalId, setModalId] = useState(null);
   const [filters, setFilters] = useState({ cluster: new Set(), org: new Set() });
+
+  // 弹窗打开时锁滚动，并支持 Esc 关闭
+  useEffect(() => {
+    if (!modalId) return;
+    const onKey = (e) => { if (e.key === 'Escape') setModalId(null); };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [modalId]);
 
   useEffect(() => {
     if (theme === 'system') document.documentElement.removeAttribute('data-theme');
@@ -80,26 +91,41 @@ export default function App() {
               真实世界证据是最短的一条——{SOURCES.length} 篇里只有 5 篇触及真实生产环境，且全部出现在最近一年。
             </p>
           </section>
-          <LineageView sources={SOURCES} onSelect={(id) => { selectAndShow(id); setView('graph'); }} />
+          <LineageView sources={SOURCES} onSelect={setModalId} />
         </main>
       )}
 
-      {view === 'clusters' && <ClustersView byId={byId} onSelect={(id) => { selectAndShow(id); setView('graph'); }} />}
+      {view === 'clusters' && <ClustersView byId={byId} onSelect={setModalId} />}
 
       {view === 'table' && (
         <main className="main">
           <FilterBar filters={filters} setFilters={setFilters} total={SOURCES.length} shown={visible.length} />
-          <TableView sources={visible} onSelect={(id) => { selectAndShow(id); setView('graph'); }} />
+          <TableView sources={visible} onSelect={setModalId} />
         </main>
       )}
 
       {view === 'gaps' && (
         <main className="main">
-          <GapsView byId={byId} onSelect={(id) => { selectAndShow(id); setView('graph'); }} />
+          <GapsView byId={byId} onSelect={setModalId} />
         </main>
       )}
 
       {view === 'method' && <MethodView />}
+
+      {modalId && (
+        <div className="modal-overlay" onClick={() => setModalId(null)} role="presentation">
+          <div className="modal-body" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true"
+               aria-label={byId[modalId]?.title}>
+            <SourceDetail source={byId[modalId]} edges={EDGES} byId={byId}
+                          onSelect={(id) => setModalId(id)} onClose={() => setModalId(null)}
+                          footerSlot={(
+                            <button className="modal-goto" onClick={() => { setModalId(null); selectAndShow(modalId); setView('graph'); }}>
+                              在时间轴中定位 →
+                            </button>
+                          )} />
+          </div>
+        </div>
+      )}
 
       <footer className="footer">
         <div>

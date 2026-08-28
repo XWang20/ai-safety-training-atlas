@@ -3,7 +3,7 @@ import { CLUSTERS, SETUP_META, EDGE_KIND } from '../data/sources.js';
 const EV_LABEL = { P: '同行评审 / arXiv 论文', G: '实验室博客（无同行评审）', 'G+P': '博客 + 配套论文' };
 const Q_LABEL = { high: '高', 'mid-high': '中高', mid: '中' };
 
-export default function SourceDetail({ source, edges, byId, onSelect, onClose }) {
+export default function SourceDetail({ source, edges, byId, onSelect, onClose, footerSlot }) {
   if (!source) return null;
   const s = source;
   const rel = edges.filter((e) => e.s === s.id || e.t === s.id);
@@ -87,9 +87,10 @@ export default function SourceDetail({ source, edges, byId, onSelect, onClose })
         </div>
       )}
 
-      <a className="detail-link" href={s.url} target="_blank" rel="noopener noreferrer">
-        阅读原文 ↗
-      </a>
+      <div className="detail-actions">
+        <a className="detail-link" href={s.url} target="_blank" rel="noopener noreferrer">阅读原文 ↗</a>
+        {footerSlot}
+      </div>
     </aside>
   );
 }
