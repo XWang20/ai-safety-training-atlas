@@ -83,7 +83,7 @@ export default function App() {
 
       <footer className="footer">
         <div>
-          全部 55 篇来源于 2026-08-28 实际抓取核验；9 篇被 Cloudflare 拦截的文章经 Semantic Scholar 回填权威元数据，arXiv ID 逐一比对一致。
+          全部 57 篇来源于 2026-08-28 实际抓取核验；9 篇被 Cloudflare 拦截的文章经 Semantic Scholar 回填权威元数据，arXiv ID 逐一比对一致。
         </div>
         <div className="footer-dim">
           本站为独立科普项目，与 Anthropic、OpenAI 无隶属关系。所有观点判断由本站作出，不代表任一实验室立场。
@@ -100,7 +100,7 @@ function Header({ theme, setTheme, view, setView }) {
         <span className="brand-mark" />
         <div>
           <div className="brand-name">AI Safety Training 研究图谱</div>
-          <div className="brand-sub">55 篇一手来源 · 五个方向 · 35 项待解缺口</div>
+          <div className="brand-sub">57 篇一手来源 · 五个方向 · 35 项待解缺口</div>
         </div>
       </div>
       <nav className="nav">
@@ -124,7 +124,7 @@ function Hero() {
     <section className="hero">
       <h1>安全训练在做什么，又还没做到什么</h1>
       <p className="hero-lead">
-        这张图谱把 Anthropic 与 OpenAI 公开的 55 篇安全训练研究，重组为五个跨机构的主题簇，
+        这张图谱把 Anthropic 与 OpenAI 公开的 57 篇安全训练研究，重组为五个跨机构的主题簇，
         并标出每个方向自己承认的薄弱点。它不试图告诉你「AI 很安全」或「AI 很危险」——
         它告诉你这些结论各自建立在什么样的证据之上。
       </p>
@@ -203,6 +203,7 @@ function MethodView() {
             <tr><td>交叉核验</td><td>9 个 arXiv ID 逐一比对标题 / 作者 / 年份</td><td>全部一致</td></tr>
             <tr><td>覆盖排查</td><td>拉取两家 alignment blog 完整索引，逐条比对已收录情况</td><td>发现 Anthropic 57 篇仅收 5 篇，预训练/中期训练干预整条线缺失</td></tr>
             <tr><td>二轮扩充</td><td>补抓 16 篇高相关文献并精读</td><td>39 → 55 篇；新增 28 条关系边</td></tr>
+            <tr><td>三轮补漏</td><td>顺着 2023 版宪法页面的「已发布新版」提示追查</td><td>补入 2026 新版宪法与集体宪法式 AI（55 → 57）；G4 判断被推翻并改写</td></tr>
           </tbody>
         </table>
 
@@ -234,7 +235,7 @@ function MethodView() {
           <li><b>六条记录的日期精度低于「日」。</b>正文未标注日期的条目，月份取自 Alignment Science Blog 索引页；
             该索引页对可对照的记录均比文章页早一个月，因此凡文章页有明确日期的一律以文章页为准。
             其中一条（「训练于讨论奖励作弊的文档」）连索引页也未收录，只能从 URL 路径取年份，精度为年。</li>
-          <li><b>覆盖仍不完整。</b>两家 alignment blog 合计 77 篇，本图谱收录 55 篇。
+          <li><b>覆盖仍不完整。</b>两家 alignment blog 合计 77 篇，本图谱收录 57 篇（含 blog 之外的宪法文本与会议论文）。
             未收录的多为可解释性工具、AI Control 分支、招募公告等主题外条目，但边界由本站判断，可能有遗漏。</li>
           <li><b>缺口分析属于分析性判断</b>，基于所纳入来源的自陈局限与相互对照得出，不构成对任一实验室内部未公开工作的判断。</li>
         </ol>

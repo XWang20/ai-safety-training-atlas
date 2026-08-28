@@ -93,4 +93,13 @@ export const EDGES = [
   { s: 'T5-7', t: 'T5-4', kind: 'extends', note: '互评演练中使用了自动化审计工具' },
   { s: 'T5-7', t: 'T2-4', kind: 'extends', note: '跨厂商评估同一批失调倾向' },
   { s: 'T1-12', t: 'T5-8', kind: 'tension', note: '一个用规范做训练，一个测量规范遵守度' },
+
+  // ── 宪法本身的演进 ──
+  { s: 'T1-6', t: 'T1-19', kind: 'extends', note: '2023 年的原则清单 → 2026 年的「解释为什么」' },
+  { s: 'T1-5', t: 'T1-20', kind: 'extends', note: '把宪法的来源从内部策划改为公众众包' },
+  { s: 'T1-20', t: 'T1-19', kind: 'tension', note: '公众参与在技术上可行，但其成果未见并入新版宪法' },
+  { s: 'T1-19', t: 'T1-7', kind: 'extends', note: '新版宪法与「教原则而非教示范」是同一主张的两面' },
+  { s: 'T1-19', t: 'T1-12', kind: 'extends', note: '新版宪法正是模型规范中期训练的训练对象' },
+  { s: 'T1-19', t: 'T5-8', kind: 'tension', note: '宪法与 Model Spec：两家对同一功能的不同实现' },
+  { s: 'T1-20', t: 'T1-18', kind: 'extends', note: '都在处理「公众偏好如何进入模型」，相隔三年' },
 ];
