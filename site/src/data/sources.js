@@ -16,8 +16,8 @@ export const CLUSTERS = {
 };
 
 export const ORG_META = {
-  anthropic: { label: 'Anthropic', slot: 1 },
-  openai:    { label: 'OpenAI',    slot: 2 },
+  anthropic: { label: 'Anthropic', slot: 2 },  // 橙
+  openai:    { label: 'OpenAI',    slot: 1 },  // 蓝
 };
 
 export const SETUP_META = {

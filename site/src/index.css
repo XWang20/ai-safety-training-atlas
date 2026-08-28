@@ -15,8 +15,8 @@
   --border-strong: rgba(11, 11, 11, 0.18);
 
   /* 机构分类色（slot 1/2，validate_palette --pairs all 两模式 PASS） */
-  --org-anthropic: #2a78d6;
-  --org-openai: #eb6834;
+  --org-anthropic: #eb6834;
+  --org-openai: #2a78d6;
 
   /* Setup ordinal ramp：仅用于详情面板标签，不再作为图谱编码 */
   --setup-synthetic: #86b6ef;
@@ -39,8 +39,8 @@
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --org-anthropic: #3987e5;
-    --org-openai: #d95926;
+    --org-anthropic: #d95926;
+    --org-openai: #3987e5;
     --surface-1: #1a1a19;
     --surface-2: #232322;
     --page: #0d0d0d;
@@ -61,8 +61,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --org-anthropic: #3987e5;
-  --org-openai: #d95926;
+  --org-anthropic: #d95926;
+  --org-openai: #3987e5;
   --surface-1: #1a1a19;
   --surface-2: #232322;
   --page: #0d0d0d;
