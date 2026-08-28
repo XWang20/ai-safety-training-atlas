@@ -164,7 +164,8 @@ function ClustersView({ byId, onSelect }) {
                     <span className="chip-dot" style={{ background: `var(--org-${s.org})` }} />
                     <span className="src-card-year">{s.date.length > 4 ? s.date.slice(0, 7) : s.date}</span>
                   </div>
-                  <div className="src-card-title">{s.titleZh}</div>
+                  <div className="src-card-title">{s.title}</div>
+                  <div className="src-card-zh">{s.titleZh}</div>
                   <div className="src-card-sum">{s.summary}</div>
                   <div className="src-card-tags">
                     {s.flagship && <span className="mini-tag mini-flag">重点</span>}

@@ -149,7 +149,7 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
                  className={`node ${shown ? '' : 'node-hidden'} ${dim ? 'node-dim' : ''}`}
                  onMouseEnter={() => shown && setHover(n)} onMouseLeave={() => setHover(null)}
                  onClick={() => shown && onSelect(n.id === selectedId ? null : n.id)}
-                 tabIndex={shown ? 0 : -1} role="button" aria-label={`${n.id} ${n.titleZh}，${n.date}`}
+                 tabIndex={shown ? 0 : -1} role="button" aria-label={`${n.id} ${n.title}，${n.date}`}
                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(n.id === selectedId ? null : n.id); } }}>
                 <circle r={r + 9} fill="transparent" />
                 {sel && <circle r={r + 6} className="sel-ring" />}
@@ -184,7 +184,8 @@ export default function TimelineView({ sources, edges, visibleIds, selectedId, o
             <strong>{hover.id}</strong>
             <span className="tt-year">{hover.datePrecision ? `${hover.date}（${hover.datePrecision === 'month' ? '仅到月' : '仅到年'}）` : hover.date}</span>
           </div>
-          <div className="tt-title">{hover.titleZh}</div>
+          <div className="tt-title">{hover.title}</div>
+          <div className="tt-title-zh">{hover.titleZh}</div>
           <div className="tt-meta">{ORG_META[hover.org].label} · {CLUSTERS[hover.cluster].name}</div>
           <div className="tt-sum">{hover.summary}</div>
           <div className="tt-hint">点击查看完整条目</div>

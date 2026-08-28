@@ -18,8 +18,8 @@ export default function SourceDetail({ source, edges, byId, onSelect, onClose })
         <button className="detail-close" onClick={onClose} aria-label="关闭">✕</button>
       </div>
 
-      <h2 className="detail-title">{s.titleZh}</h2>
-      <div className="detail-en">{s.title}</div>
+      <h2 className="detail-title">{s.title}</h2>
+      <div className="detail-zh">{s.titleZh}</div>
 
       <div className="detail-meta">
         <span>{s.authors}</span>
@@ -69,7 +69,8 @@ export default function SourceDetail({ source, edges, byId, onSelect, onClose })
                   <button className="rel-link" onClick={() => onSelect(otherId)}>
                     <span className="rel-dir">{dir}</span>
                     <span className="rel-kind">{EDGE_KIND[e.kind].label}</span>
-                    <span className="rel-title">{other?.titleZh}</span>
+                    <span className="rel-title">{other?.title}</span>
+                    <span className="rel-title-zh">{other?.titleZh}</span>
                   </button>
                   <span className="rel-note">{e.note}</span>
                 </li>

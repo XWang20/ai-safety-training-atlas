@@ -4,7 +4,7 @@ import { CLUSTERS, SETUP_META } from '../data/sources.js';
 // 无障碍要求：图形之外必须存在等价的表格视图
 const COLS = [
   { k: 'id', label: '编号', w: 68 },
-  { k: 'titleZh', label: '标题', w: 300 },
+  { k: 'title', label: '标题', w: 340 },
   { k: 'cluster', label: '主题簇', w: 150 },
   { k: 'org', label: '机构', w: 92 },
   { k: 'date', label: '时间', w: 88 },
@@ -17,7 +17,14 @@ const ORG = { anthropic: 'Anthropic', openai: 'OpenAI' };
 
 export default function TableView({ sources, onSelect }) {
   const [sort, setSort] = useState({ k: 'id', asc: true });
+  // 编号是「簇-序号」，字符串排序会把 T1-10 排到 T1-2 之前
+  const idKey = (id) => { const [c, n] = id.split('-'); return [c, Number(n)]; };
   const rows = [...sources].sort((a, b) => {
+    if (sort.k === 'id') {
+      const [ca, na] = idKey(a.id), [cb, nb] = idKey(b.id);
+      const r = ca === cb ? na - nb : (ca < cb ? -1 : 1);
+      return r * (sort.asc ? 1 : -1);
+    }
     let va = a[sort.k], vb = b[sort.k];
     if (sort.k === 'setup') { va = SETUP_META[va].rank; vb = SETUP_META[vb].rank; }
     if (sort.k === 'date') { va = a.date.padEnd(10, '0'); vb = b.date.padEnd(10, '0'); }
@@ -46,9 +53,12 @@ export default function TableView({ sources, onSelect }) {
                 onKeyDown={(e) => { if (e.key === 'Enter') onSelect(s.id); }}>
               <td className="mono">{s.id}</td>
               <td>
-                {s.titleZh}
-                {s.flagship && <span className="row-flag">重点</span>}
-                {s.caution && <span className="row-caution">易误读</span>}
+                <div className="row-title">
+                  {s.title}
+                  {s.flagship && <span className="row-flag">重点</span>}
+                  {s.caution && <span className="row-caution">易误读</span>}
+                </div>
+                <div className="row-title-zh">{s.titleZh}</div>
               </td>
               <td>{CLUSTERS[s.cluster].name}</td>
               <td>

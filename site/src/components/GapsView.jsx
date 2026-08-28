@@ -98,7 +98,7 @@ function RefList({ refs, byId, onSelect }) {
     <div className="refs">
       {refs.map((r) => (
         <button key={r} className="ref-chip" onClick={() => onSelect(r)}
-                title={byId[r]?.titleZh}>{r}</button>
+                title={byId[r]?.title}>{r}</button>
       ))}
     </div>
   );
