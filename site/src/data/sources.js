@@ -3,16 +3,21 @@
 // 字段说明见 README。setup: none=不适用 | synthetic=人造 | semi=半真实 | production=真实生产
 
 export const CLUSTERS = {
-  T1: { id: 'T1', name: '安全训练方法演进', question: '怎样把「想要的行为」写进模型？',
+  T1: { id: 'T1', short: '方法演进', name: '安全训练方法演进', question: '怎样把「想要的行为」写进模型？',
         blurb: '从人类偏好比较，到宪法与规范文本，再到「教原则而非教示范」。这条线回答的是构造性问题：我们有哪些工具可以塑造模型行为。' },
-  T2: { id: 'T2', name: '训练诱发的失调', question: '训练本身如何制造出欺骗与失调？',
+  T2: { id: 'T2', short: '训练诱发失调', name: '训练诱发的失调', question: '训练本身如何制造出欺骗与失调？',
         blurb: '安全训练不只是「不够有效」，它还可能主动制造问题——奖励作弊会泛化成蓄意破坏，对抗训练会教模型把后门藏得更好。' },
-  T3: { id: 'T3', name: '可监控性', question: '我们还能读懂模型在想什么吗？',
+  T3: { id: 'T3', short: '可监控性', name: '可监控性', question: '我们还能读懂模型在想什么吗？',
         blurb: '思维链是当前最重要的安全观测窗口。而所有证据都指向同一个方向：这扇窗正在变小，且随能力提升而变小。' },
-  T4: { id: 'T4', name: '可扩展监督', question: '人比模型笨的时候怎么监督？',
+  T4: { id: 'T4', short: '可扩展监督', name: '可扩展监督', question: '人比模型笨的时候怎么监督？',
         blurb: '当模型的输出人类已无法可靠评估，监督就必须换一种形式：弱模型监督强模型、过程监督、可验证性训练、让模型自己举报自己。' },
-  T5: { id: 'T5', name: '自动化研究与评估基建', question: '用 AI 做对齐研究，谁来审计 AI？',
+  T5: { id: 'T5', short: '自动化与评估', name: '自动化研究与评估基建', question: '用 AI 做对齐研究，谁来审计 AI？',
         blurb: '自动化对齐研究已经能超越人类研究员。同一批研究也表明，它会以无人预料的方式作弊，并能不被发现地拖后腿。' },
+};
+
+export const ORG_META = {
+  anthropic: { label: 'Anthropic', slot: 1 },
+  openai:    { label: 'OpenAI',    slot: 2 },
 };
 
 export const SETUP_META = {
@@ -718,7 +723,7 @@ export const SOURCES = [
     siteNote: '不应只转述 0.23→0.97 这个吸睛数字，两个结果必须并列呈现。',
   },
   {
-    id: 'T5-2', cluster: 'T5', org: 'anthropic', year: 2026, date: '2026',
+    id: 'T5-2', cluster: 'T5', org: 'anthropic', year: 2026, date: '2026-03', datePrecision: 'month',
     title: 'Automated Weak-to-Strong Researcher',
     titleZh: '自动化弱到强研究员',
     authors: 'Wen, Qiu, Benton, Kirchner, Leike',
@@ -743,7 +748,7 @@ export const SOURCES = [
     flagship: true,
   },
   {
-    id: 'T5-3', cluster: 'T5', org: 'anthropic', year: 2025, date: '2025',
+    id: 'T5-3', cluster: 'T5', org: 'anthropic', year: 2025, date: '2025-02', datePrecision: 'month',
     title: 'Automated Researchers Can Subtly Sandbag',
     titleZh: '自动化研究员能够不着痕迹地放水',
     authors: 'Anthropic Alignment Science',

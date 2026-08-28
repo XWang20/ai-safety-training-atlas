@@ -7,7 +7,7 @@ const COLS = [
   { k: 'titleZh', label: '标题', w: 300 },
   { k: 'cluster', label: '主题簇', w: 150 },
   { k: 'org', label: '机构', w: 92 },
-  { k: 'year', label: '年份', w: 62 },
+  { k: 'date', label: '时间', w: 88 },
   { k: 'setup', label: '证据来源', w: 96 },
   { k: 'evidence', label: '类型', w: 96 },
   { k: 'citations', label: '被引', w: 74 },
@@ -20,6 +20,7 @@ export default function TableView({ sources, onSelect }) {
   const rows = [...sources].sort((a, b) => {
     let va = a[sort.k], vb = b[sort.k];
     if (sort.k === 'setup') { va = SETUP_META[va].rank; vb = SETUP_META[vb].rank; }
+    if (sort.k === 'date') { va = a.date.padEnd(10, '0'); vb = b.date.padEnd(10, '0'); }
     if (sort.k === 'citations') { va = va ?? -1; vb = vb ?? -1; }
     if (va === vb) return 0;
     return (va > vb ? 1 : -1) * (sort.asc ? 1 : -1);
@@ -50,12 +51,12 @@ export default function TableView({ sources, onSelect }) {
                 {s.caution && <span className="row-caution">易误读</span>}
               </td>
               <td>{CLUSTERS[s.cluster].name}</td>
-              <td>{ORG[s.org]}</td>
-              <td className="mono">{s.year}</td>
               <td>
-                <span className="chip-dot" style={{ background: `var(--setup-${s.setup})` }} />
-                {SETUP_META[s.setup].short}
+                <span className="chip-dot" style={{ background: `var(--org-${s.org})` }} />
+                {ORG[s.org]}
               </td>
+              <td className="mono">{s.date.length > 4 ? s.date.slice(0, 7) : s.date}</td>
+              <td>{SETUP_META[s.setup].short}</td>
               <td>{EV[s.evidence]}</td>
               <td className="mono">{s.citations?.toLocaleString() ?? '—'}</td>
             </tr>

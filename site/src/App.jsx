@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SOURCES, CLUSTERS } from './data/sources.js';
 import { EDGES } from './data/edges.js';
-import GraphView from './components/GraphView.jsx';
+import TimelineView from './components/TimelineView.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import StatBar from './components/StatBar.jsx';
 import SourceDetail from './components/SourceDetail.jsx';
@@ -10,7 +10,7 @@ import TableView from './components/TableView.jsx';
 import './App.css';
 
 const VIEWS = [
-  { id: 'graph', label: '图谱' },
+  { id: 'graph', label: '时间轴' },
   { id: 'clusters', label: '五个方向' },
   { id: 'table', label: '文献表' },
   { id: 'gaps', label: '未解与失败' },
@@ -21,9 +21,7 @@ export default function App() {
   const [view, setView] = useState('graph');
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'system');
   const [selectedId, setSelectedId] = useState(null);
-  const [filters, setFilters] = useState({
-    cluster: new Set(), org: new Set(), setup: new Set(), evidence: new Set(),
-  });
+  const [filters, setFilters] = useState({ cluster: new Set(), org: new Set() });
 
   useEffect(() => {
     if (theme === 'system') document.documentElement.removeAttribute('data-theme');
@@ -36,15 +34,13 @@ export default function App() {
   const visible = useMemo(() => SOURCES.filter((s) => (
     (!filters.cluster.size || filters.cluster.has(s.cluster))
     && (!filters.org.size || filters.org.has(s.org))
-    && (!filters.setup.size || filters.setup.has(s.setup))
-    && (!filters.evidence.size || filters.evidence.has(s.evidence))
   )), [filters]);
   const visibleIds = useMemo(() => new Set(visible.map((s) => s.id)), [visible]);
 
   const selectAndShow = (id) => {
     setSelectedId(id);
     if (id && !visibleIds.has(id)) {
-      setFilters({ cluster: new Set(), org: new Set(), setup: new Set(), evidence: new Set() });
+      setFilters({ cluster: new Set(), org: new Set() });
     }
   };
 
@@ -58,8 +54,8 @@ export default function App() {
           <StatBar sources={SOURCES} />
           <FilterBar filters={filters} setFilters={setFilters} total={SOURCES.length} shown={visible.length} />
           <div className={`graph-layout ${selectedId ? 'with-detail' : ''}`}>
-            <GraphView sources={SOURCES} edges={EDGES} visibleIds={visibleIds}
-                       selectedId={selectedId} onSelect={selectAndShow} />
+            <TimelineView sources={SOURCES} edges={EDGES} visibleIds={visibleIds}
+                          selectedId={selectedId} onSelect={selectAndShow} />
             {selectedId && (
               <SourceDetail source={byId[selectedId]} edges={EDGES} byId={byId}
                             onSelect={selectAndShow} onClose={() => setSelectedId(null)} />
@@ -133,8 +129,10 @@ function Hero() {
         它告诉你这些结论各自建立在什么样的证据之上。
       </p>
       <p className="hero-note">
-        节点的<b>颜色</b>编码的是证据来源的真实程度，而不是主题。这是刻意的：
-        当你看到大多数关于「AI 失调」的证据都来自人造场景时，你就理解了这个领域当前最重要的事实。
+        横轴是发表时间，纵轴是五个方向，颜色区分两家实验室。这样排列会看到一件事：
+        安全训练方法（T1）的演进跨越九年，而<b>「训练诱发的失调」（T2）最早的一篇是 2024 年 1 月，
+        「自动化研究」（T5）最早的一篇是 2025 年 2 月</b>——
+        我们对这两个问题的认识，比对方法本身的认识年轻得多。
       </p>
     </section>
   );
@@ -163,8 +161,8 @@ function ClustersView({ byId, onSelect }) {
                 <button key={s.id} className={`src-card ${s.flagship ? 'is-flagship' : ''}`} onClick={() => onSelect(s.id)}>
                   <div className="src-card-top">
                     <span className="src-card-id">{s.id}</span>
-                    <span className="chip-dot" style={{ background: `var(--setup-${s.setup})` }} />
-                    <span className="src-card-year">{s.year}</span>
+                    <span className="chip-dot" style={{ background: `var(--org-${s.org})` }} />
+                    <span className="src-card-year">{s.date.length > 4 ? s.date.slice(0, 7) : s.date}</span>
                   </div>
                   <div className="src-card-title">{s.titleZh}</div>
                   <div className="src-card-sum">{s.summary}</div>
@@ -205,19 +203,22 @@ function MethodView() {
           </tbody>
         </table>
 
-        <h3>为什么颜色编码的是「证据来源」而不是「主题」</h3>
+        <h3>颜色编码的两次决策</h3>
         <p>
-          做可视化时的第一直觉，是用五种颜色区分五个主题簇。但网络图里任意两个节点都可能相邻，
-          这要求所有颜色两两之间在色觉障碍模拟下都足够可分。把参考调色板的八个色位穷举成
-          C(8,5)=56 种五色组合逐一验证后，<b>没有一种能同时通过亮色与暗色模式的检验</b>。
+          最初的版本是力导向网络图。做网络图时的第一直觉，是用五种颜色区分五个主题簇。
+          但网络图里任意两个节点都可能相邻，这要求所有颜色两两之间在色觉障碍模拟下都足够可分。
+          把参考调色板的八个色位穷举成 C(8,5)=56 种五色组合逐一验证后，
+          <b>没有一种能同时通过亮色与暗色模式的检验</b>。当时的解法是改用有序色阶编码
+          「证据来源真实度」，主题簇交由空间聚类承载。
         </p>
         <p>
-          与其降低标准，不如换个变量。证据来源（人造 / 半真实 / 真实生产）本身是有序的——
-          它衡量的是「这个结论离现实有多远」——因此适用有序色阶，三步蓝色阶在两种模式下均通过全部检验。
-          而主题簇改由空间聚类与直接标签承载，这本来就是网络图更自然的表达方式。
+          现在的版本改为时间轴：横轴是发表时间，纵轴是主题簇，颜色区分两家实验室。
+          分类维度从五个降到两个，配色问题随之简化——蓝 / 橙是参考调色板的前两个色位，
+          两模式下最差色对的色觉障碍分离度为 ΔE 24.7 与 26.8，远高于 8 的阈值。
         </p>
         <p className="method-aside">
-          结果是：颜色现在承载的是本图谱最重要的单一事实，而不是一个分类标签。
+          时间轴让另一件事变得可见：T2（训练诱发的失调）与 T5（自动化研究）两条泳道的左半边是空的。
+          这不是排版留白，是这两个问题被系统研究的历史确实只有一两年。
         </p>
 
         <h3>已知局限</h3>
@@ -227,16 +228,20 @@ function MethodView() {
           <li><b>Claude 宪法的新版全文未纳入。</b>页面注明 2026-01-21 已发布新版，原链接指向旧版。</li>
           <li><b>约半数条目无同行评审</b>，转述其自陈结论时无法独立验证统计有效性。</li>
           <li><b>未做引文链追踪。</b>语料内部互引密集，但被引方未被展开——这是有意的范围限定。</li>
+          <li><b>两条记录只精确到月。</b>「自动化弱到强研究员」与「自动化研究员能够不着痕迹地放水」的正文未标注日期，
+            月份取自 Alignment Science Blog 索引页。该索引页对三条可对照的记录均比文章页早一个月，
+            因此凡文章页有明确日期的，一律以文章页为准。</li>
           <li><b>缺口分析属于分析性判断</b>，基于所纳入来源的自陈局限与相互对照得出，不构成对任一实验室内部未公开工作的判断。</li>
         </ol>
 
         <h3>怎么读这张图</h3>
         <ul className="method-read">
-          <li><b>位置</b>＝主题簇（五个方向各有空间锚点）</li>
-          <li><b>颜色</b>＝证据来源真实度（越深越接近真实生产环境）</li>
+          <li><b>横轴</b>＝发表时间（线性，2017–2026）</li>
+          <li><b>纵轴</b>＝五个主题簇，各占一条泳道；同期过近的点向下错行</li>
+          <li><b>颜色</b>＝发布机构（Anthropic / OpenAI）</li>
           <li><b>大小</b>＝证据质量评级</li>
-          <li><b>实心环 / 虚线环</b>＝有论文 / 仅实验室博客</li>
-          <li><b>红色虚线</b>＝两项研究结论冲突，尚未裁决</li>
+          <li><b>红色虚线</b>＝两项研究结论冲突，尚未裁决（常显）</li>
+          <li><b>灰色曲线</b>＝概念关联，悬停某点时显示它的关联</li>
         </ul>
       </div>
     </main>
